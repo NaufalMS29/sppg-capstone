@@ -15,6 +15,7 @@ import {
   RefreshCw,
   Lock,
   ArrowLeft,
+  LogOut,
 } from "lucide-react";
 
 export default function App() {
@@ -256,6 +257,23 @@ export default function App() {
                     >
                       <User size={14} className="text-slate-400" />
                       <span>Manajemen Profil</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsProfileOpen(false);
+                        // Hapus semua data sesi login dari localStorage
+                        localStorage.removeItem("currentPage");
+                        localStorage.removeItem("activeTab");
+                        localStorage.removeItem("adminName");
+                        localStorage.removeItem("adminEmail");
+
+                        // Kembalikan state aplikasi ke halaman landing utama
+                        setCurrentPage("landing");
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors text-left cursor-pointer outline-none border-none bg-transparent font-medium"
+                    >
+                      <LogOut size={14} className="text-red-400" />
+                      <span>Keluar Sesi (Logout)</span>
                     </button>
                   </div>
                 </div>
