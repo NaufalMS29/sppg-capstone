@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import axios from "axios";
 
-// Menghindari error parsing nested ternary yang membingungkan compiler esbuild
 const getSafeValue = (obj, key1, key2, fallback = 0) => {
   if (!obj) return fallback;
   if (obj[key1] !== undefined) return obj[key1];
@@ -603,7 +602,6 @@ const LandingPage = ({ onEnterDashboard }) => {
         "Riwayat database sppg_analyses kosong atau server tidak merespons.",
       );
     } finally {
-      // PERBAIKAN: Menggunakan block 'finally' sebagai ganti 'else' ilegal pada blok try-catch
       setLoading(false);
     }
   };
@@ -853,7 +851,6 @@ const LandingPage = ({ onEnterDashboard }) => {
             </button>
           </nav>
 
-          {/* DESKTOP LOGIN BUTTON (Hanya tampil di Desktop) */}
           <div className="hidden lg:flex items-center lg:flex-1 justify-end shrink-0">
             <button
               onClick={() => onEnterDashboard("dashboard")}
@@ -864,7 +861,6 @@ const LandingPage = ({ onEnterDashboard }) => {
             </button>
           </div>
 
-          {/* HAMBURGER TRIGGER BUTTON FOR MOBILE */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="lg:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer bg-transparent border-none"
@@ -874,7 +870,6 @@ const LandingPage = ({ onEnterDashboard }) => {
           </button>
         </div>
 
-        {/* MOBILE DRAWER MENU: Ditengah secara rata (text-center), tombol login bentuk oval "Masuk" + Ikon (->) di bawah, sesuai image_02acf8.png */}
         {isMobileMenuOpen && (
           <div className="lg:hidden absolute top-full left-0 w-full bg-white border-b border-slate-200 shadow-md py-6 px-6 flex flex-col gap-5 animate-fadeIn z-50 text-center">
             <button
@@ -914,7 +909,6 @@ const LandingPage = ({ onEnterDashboard }) => {
               FAQ
             </button>
 
-            {/* Tombol Login diletakkan paling bawah di drawer, berbentuk oval (rounded-full) hitam/navy "Masuk" + Ikon penunjuk arah (->) di tengah */}
             <div className="border-t border-slate-100 pt-4 flex justify-center w-full">
               <button
                 onClick={() => {
@@ -931,7 +925,6 @@ const LandingPage = ({ onEnterDashboard }) => {
         )}
       </header>
 
-      {/* 2. HERO SECTION */}
       <section className="relative px-6 py-20 lg:py-24 max-w-7xl mx-auto flex flex-col items-center justify-center text-center space-y-6">
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-950 tracking-tight leading-none max-w-4xl animate-fadeIn">
           Analisis Persebaran SPPG Berbasis Data dan AI
@@ -951,7 +944,6 @@ const LandingPage = ({ onEnterDashboard }) => {
         </div>
       </section>
 
-      {/* 3. SOSIALISASI METRIK RINGKASAN */}
       <section
         id="ringkasan-dasbor"
         className="bg-[#0A2647] py-16 text-white text-center px-6"
@@ -1005,7 +997,6 @@ const LandingPage = ({ onEnterDashboard }) => {
         </div>
       </section>
 
-      {/* 4. RINGKASAN DASBOR NASIONAL */}
       <section className="px-6 py-16 max-w-7xl mx-auto space-y-8 scroll-mt-20 text-left">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 max-w-7xl mx-auto">
           <div className="text-left space-y-2">
@@ -1072,7 +1063,6 @@ const LandingPage = ({ onEnterDashboard }) => {
             </div>
           </div>
 
-          {/* Rekomendasi Taktis AI */}
           <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col h-[400px]">
             <div className="mb-4 text-left">
               <h3 className="font-bold text-slate-900 flex items-center gap-1.5">
@@ -1107,7 +1097,6 @@ const LandingPage = ({ onEnterDashboard }) => {
         </div>
       </section>
 
-      {/* 5. SEBARAN WILAYAH */}
       <section
         id="sebaran-wilayah"
         className="px-6 py-20 max-w-4xl mx-auto text-center space-y-8 scroll-mt-20"
@@ -1122,7 +1111,6 @@ const LandingPage = ({ onEnterDashboard }) => {
           </p>
         </div>
 
-        {/* Input Form Cari */}
         <form
           onSubmit={handleSearch}
           className="flex flex-col sm:flex-row items-center gap-3 max-w-xl mx-auto bg-white p-2 rounded-2xl shadow-md border border-slate-200/80 w-full"
@@ -1154,7 +1142,6 @@ const LandingPage = ({ onEnterDashboard }) => {
           </button>
         </form>
 
-        {/* TAMPILAN BANNER EROR DARI SERVER (POSTGRES / FASTAPI) */}
         {searchApiError && (
           <div className="max-w-2xl mx-auto p-4 bg-red-50 border border-red-200 rounded-2xl text-left animate-fadeIn">
             <div className="flex items-start gap-2.5 text-red-600">
@@ -1171,7 +1158,6 @@ const LandingPage = ({ onEnterDashboard }) => {
           </div>
         )}
 
-        {/* Hasil Cari */}
         {searchResult && (
           <div className="max-w-2xl mx-auto space-y-4">
             {searchResult === "tidak_ditemukan" ? (
@@ -1293,7 +1279,6 @@ const LandingPage = ({ onEnterDashboard }) => {
         )}
       </section>
 
-      {/* 6. FAQ SECTION */}
       <section
         id="faq"
         className="bg-slate-100/70 border-t border-b border-slate-200/60 py-16 text-left"
@@ -1341,7 +1326,6 @@ const LandingPage = ({ onEnterDashboard }) => {
         </div>
       </section>
 
-      {/* 7. FOOTER */}
       <footer className="bg-white border-t border-slate-200 py-8 px-6 md:px-8">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex flex-col items-center md:items-start gap-2 text-center md:text-left max-w-2xl">
@@ -1349,19 +1333,16 @@ const LandingPage = ({ onEnterDashboard }) => {
               Analisis cerdas persebaran SPPG berbasis data dan AI untuk
               mendukung ketahanan pangan nasional.
             </p>
-            {/* Hanya tampil di layar HP/Tablet (md:hidden) */}
             <p className="md:hidden text-xs text-slate-700 font-semibold mt-1">
               © SPPG RI
             </p>
           </div>
-          {/* Hanya tampil di layar Desktop (hidden md:block) */}
           <p className="hidden md:block text-xs text-slate-700 font-semibold shrink-0">
             © SPPG RI
           </p>
         </div>
       </footer>
 
-      {/* Chatbot AI melayang */}
       <ChatbotWidget />
     </div>
   );

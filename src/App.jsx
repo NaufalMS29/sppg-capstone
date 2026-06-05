@@ -131,12 +131,10 @@ export default function App() {
     setIsSettingsModalOpen(false);
   };
 
-  // --- RENDER KONDISIONAL LANDING PAGE ---
   if (currentPage === "landing") {
     return <LandingPage onEnterDashboard={() => setCurrentPage("login")} />;
   }
 
-  // --- RENDER KONDISIONAL LOGIN PAGE ---
   if (currentPage === "login") {
     return (
       <LoginPage
@@ -175,7 +173,6 @@ export default function App() {
     );
   }
 
-  // --- RENDER UTAMA DASHBOARD ADMIN (CURRENT PAGE === "DASHBOARD") ---
   return (
     <div className="flex min-h-screen bg-slate-50 font-sans text-slate-800 antialiased overflow-hidden text-left relative">
       {/* RESPONSIVE BACKDROP */}
@@ -196,7 +193,6 @@ export default function App() {
         onBackToLanding={() => setIsBackToLandingModalOpen(true)}
       />
 
-      {/* PERBAIKAN RESPONSIVE: Mengubah padding kiri statis pl-20/pl-64 menjadi pl-0 di layar mobile, dan hanya menerapkan pl di lg: (layar desktop) */}
       <main
         className={`flex-1 flex flex-col min-w-0 h-screen overflow-y-auto transition-all duration-300 ${
           isSidebarCollapsed ? "pl-0 lg:pl-20" : "pl-0 lg:pl-64"
@@ -261,13 +257,11 @@ export default function App() {
                     <button
                       onClick={() => {
                         setIsProfileOpen(false);
-                        // Hapus semua data sesi login dari localStorage
                         localStorage.removeItem("currentPage");
                         localStorage.removeItem("activeTab");
                         localStorage.removeItem("adminName");
                         localStorage.removeItem("adminEmail");
 
-                        // Kembalikan state aplikasi ke halaman landing utama
                         setCurrentPage("landing");
                       }}
                       className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors text-left cursor-pointer outline-none border-none bg-transparent font-medium"
@@ -478,47 +472,6 @@ export default function App() {
                 className="px-5 py-2.5 text-sm font-semibold text-white bg-green-500 hover:bg-green-600 shadow-sm rounded-xl transition-colors outline-none cursor-pointer border-none"
               >
                 Simpan Pengaturan
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* POPUP / MODAL KEMBALI KE LANDING PAGE */}
-      {isBackToLandingModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 backdrop-blur-md animate-fadeIn px-4">
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
-            <div className="p-6 pt-8 space-y-4">
-              <div className="flex flex-col items-center text-center">
-                <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mb-4 shadow-sm border border-blue-100">
-                  <ArrowLeft size={28} />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">
-                  Kembali ke Landing Page?
-                </h3>
-                <p className="text-xs font-medium text-slate-505 leading-relaxed px-2">
-                  Anda akan keluar dari sesi Dashboard Admin dan kembali ke
-                  Landing Page utama.
-                </p>
-              </div>
-            </div>
-            <div className="px-6 py-4 border-t border-slate-100 flex justify-center gap-3 bg-slate-50/80">
-              <button
-                onClick={() => setIsBackToLandingModalOpen(false)}
-                className="w-full py-3 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer outline-none border-none bg-transparent"
-              >
-                Batal
-              </button>
-              <button
-                onClick={() => {
-                  localStorage.removeItem("currentPage");
-                  localStorage.removeItem("activeTab");
-                  setIsBackToLandingModalOpen(false);
-                  setCurrentPage("landing");
-                }}
-                className="w-full py-3 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-600/20 rounded-xl transition-colors cursor-pointer outline-none border-none"
-              >
-                Ya, Kembali
               </button>
             </div>
           </div>

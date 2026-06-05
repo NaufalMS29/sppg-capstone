@@ -8,8 +8,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 
-// 💡 PERBAIKAN UTAMA: Import 'api' yang sudah dikonfigurasi secara global dari utils, bukan bikin baru!
-import api from "../utils/api"; // Sesuaikan path relative ini ke arah berkas src/utils/api.js kamu
+import api from "../utils/api";
 
 const testUsersMap = {
   admin: "Administrator Utama",
@@ -51,30 +50,25 @@ const LoginPage = ({ onLogin, onBack }) => {
       return;
     }
 
-    // 💡 PERBAIKAN: Ubah jadi TRUE agar indikator loading berjalan saat request dikirim
     setIsLoading(true);
 
     try {
-      // Menggunakan instance api global yang sudah memiliki header 'application/json'
       const response = await api.post("/authentications", {
         email: identifier.trim(),
         password: password,
       });
 
-      // 💡 PERBAIKAN: Cek status 'success' atau HTTP 200 secara aman
       if (response.data?.status === "success" || response.status === 200) {
         const { accessToken, refreshToken } = response.data.data;
 
         localStorage.setItem("accessToken", accessToken);
         localStorage.setItem("refreshToken", refreshToken);
 
-        // Ambil nama user dari token secara dinamis
         const nameUser = extractNameFromToken(accessToken) || identifier;
 
         onLogin(identifier, nameUser);
       }
     } catch (err) {
-      // Menangkap pesan error asli dari backend jika CORS sudah terbuka
       const errMsg =
         err.response?.data?.message ||
         "Terjadi kesalahan CORS atau server tidak merespons preflight.";

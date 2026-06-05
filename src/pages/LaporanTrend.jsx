@@ -21,8 +21,6 @@ import {
 } from "lucide-react";
 import axios from "axios";
 
-// MEMORI CACHE LOKAL: Menyimpan filter wilayah yang dipilih Admin agar tidak
-// ter-reset ketika Admin berpindah halaman di dalam dashboard.
 let persistentWilayah = "Nasional";
 
 const LaporanTrend = () => {
@@ -32,25 +30,19 @@ const LaporanTrend = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // State pencarian tabel rincian hasil analisis sebaran wilayah
   const [tableSearchTerm, setTableSearchTerm] = useState("");
 
-  // State pencarian cepat di dalam dropdown wilayah (sangat berguna untuk mobile layar HP)
   const [dropdownSearchTerm, setDropdownSearchTerm] = useState("");
 
-  // --- STATE PAGINATION ---
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  // --- STATE UNTUK MODAL CETAK PDF (PARAMETER UNDUHAN) ---
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
 
-  // --- STATE UNTUK MODAL RINCIAN ANALISIS AI ---
   const [selectedAnalisisData, setSelectedAnalisisData] = useState(null);
 
-  // --- STATE UNTUK CUSTOM DROPDOWN WILAYAH (SINKRONISASI image_772e22.png) ---
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   useEffect(() => {
@@ -64,7 +56,6 @@ const LaporanTrend = () => {
           ? { headers: { Authorization: `Bearer ${token}` } }
           : {};
 
-        // 1. Ambil data ringkasan nasional (Summary) dengan Auto-Fallback Rute
         let summaryRes;
         try {
           summaryRes = await axios.get(
@@ -86,7 +77,6 @@ const LaporanTrend = () => {
           setSummaryData(summaryRes.data.data);
         }
 
-        // 2. Ambil data riwayat analisis wilayah (History) dengan Auto-Fallback Rute
         let historyRes;
         try {
           historyRes = await axios.get(
@@ -120,12 +110,10 @@ const LaporanTrend = () => {
     fetchLaporanData();
   }, []);
 
-  // Reset halaman ke-1 jika admin melakukan pencarian data rincian di tabel
   useEffect(() => {
     setCurrentPage(1);
   }, [tableSearchTerm]);
 
-  // Gunakan indeksKerawanan langsung dari summaryData agar 100% sama dengan Dashboard
   const cleanIndeksKerawanan = useMemo(() => {
     if (!summaryData?.indeksKerawanan) return [];
     return [...summaryData.indeksKerawanan]
@@ -153,14 +141,13 @@ const LaporanTrend = () => {
             : map[nameKey].gap || 0,
         );
         if (gapVal < existingGap) {
-          map[nameKey] = item; // Pilih yang paling kritis untuk prioritas alokasi gizi
+          map[nameKey] = item;
         }
       }
     });
     return Object.values(map);
   }, [historyData]);
 
-  // Mendapatkan daftar pilihan wilayah unik yang tersedia di database secara dinamis
   const listWilayahTersedia = useMemo(() => {
     return [
       "Nasional",
@@ -173,7 +160,6 @@ const LaporanTrend = () => {
     ];
   }, [uniqueHistoryData]);
 
-  // Memfilter wilayah di dalam dropdown sesuai kata kunci pencarian (sangat membantu di layar HP)
   const filteredDropdownWilayah = useMemo(() => {
     if (!dropdownSearchTerm.trim()) return listWilayahTersedia;
     return listWilayahTersedia.filter((prov) =>
@@ -183,7 +169,6 @@ const LaporanTrend = () => {
 
   const isNasional = selectedWilayah === "Nasional";
 
-  // Filter data history sesuai wilayah (menggunakan data yang sudah dide-duplikasi)
   const filteredHistory = useMemo(() => {
     const data = isNasional
       ? uniqueHistoryData
@@ -191,7 +176,6 @@ const LaporanTrend = () => {
           (item) => item.nama_wilayah === selectedWilayah,
         );
 
-    // Filter tambahan berdasarkan input pencarian pengguna di tabel
     if (!tableSearchTerm.trim()) return data;
     return data.filter((item) =>
       String(item.nama_wilayah || "")
@@ -537,7 +521,6 @@ const LaporanTrend = () => {
       id="top-laporan"
       className="space-y-6 animate-fadeIn pb-10 print:p-0 print-container"
     >
-      {/* 💡 CSS KHUSUS PRINT MEDIA UNTUK SETTING LAPORAN TEPAT 1 HALAMAN TANPA STYLING DASHBOARD */}
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -588,11 +571,7 @@ const LaporanTrend = () => {
         }}
       />
 
-      {/* =========================================================================================
-          VIEW 1: LAYOUT WEB UTAMA (DASHBOARD STYLE) - AKAN DISEMBUNYIKAN SAAT PRINT / EXPORT PDF
-          ========================================================================================= */}
       <div className="print:hidden space-y-6">
-        {/* HEADER & FILTER */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-left">
           <div>
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
@@ -604,8 +583,6 @@ const LaporanTrend = () => {
             </p>
           </div>
 
-          {}
-          {/* SINKRONISASI HORIZONTAL: Rata kiri secara vertikal di iPad (md) & HP (sm), tetapi sejajar berdampingan penuh di Desktop (lg) */}
           <div className="flex flex-col lg:flex-row items-start lg:items-center gap-3 w-full lg:w-auto justify-start lg:justify-end shrink-0">
             {/* DROPDOWN CONTAINER DENGAN LEBAR MAKSIMAL PRESISI */}
             <div className="relative w-full max-w-[240px] lg:w-60 shrink-0">
@@ -620,7 +597,6 @@ const LaporanTrend = () => {
                     ? "Seluruh Nasional"
                     : selectedWilayah}
                 </span>
-                {/* Ikon Arrow Dropdown Dinamis */}
                 <svg
                   className={`w-4 h-4 text-slate-400 transition-transform duration-200 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${isDropdownOpen ? "rotate-180" : ""}`}
                   fill="none"
@@ -640,20 +616,17 @@ const LaporanTrend = () => {
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
               />
 
-              {/* Menu Dropdown List Custom Layer (Sejajar Sempurna Dengan Tombol di Atasnya) */}
               {isDropdownOpen && (
                 <>
-                  {/* Backdrop overlay penutup otomatis jika area luar diklik */}
                   <div
                     className="fixed inset-0 z-40 bg-transparent"
                     onClick={() => {
                       setIsDropdownOpen(false);
-                      setDropdownSearchTerm(""); // Reset pencarian cepat dropdown
+                      setDropdownSearchTerm("");
                     }}
                   />
 
                   <div className="absolute left-0 mt-2 w-full bg-white border border-slate-100 rounded-xl shadow-xl max-h-72 overflow-hidden flex flex-col z-50 animate-fadeIn text-left">
-                    {/* INPUT PENCARIAN CEPAT DI DALAM DROPDOWN (SANGAT MEMBANTU DI LAYAR HP AGAR TIDAK SCROLL TERLALU LAMA) */}
                     <div className="p-2 border-b border-slate-100 bg-slate-50 flex items-center gap-1.5 shrink-0">
                       <Search size={12} className="text-slate-400" />
                       <input
@@ -677,7 +650,6 @@ const LaporanTrend = () => {
                       )}
                     </div>
 
-                    {/* DAFTAR OPSI WILAYAH */}
                     <div className="overflow-y-auto flex-1 divide-y divide-slate-50 py-1">
                       {filteredDropdownWilayah.length === 0 ? (
                         <div className="px-4 py-3 text-center text-[10px] text-slate-400 italic">
@@ -695,7 +667,7 @@ const LaporanTrend = () => {
                                 persistentWilayah = prov;
                                 setCurrentPage(1);
                                 setIsDropdownOpen(false);
-                                setDropdownSearchTerm(""); // Reset pencarian cepat dropdown setelah dipilih
+                                setDropdownSearchTerm("");
                               }}
                               className={`w-full text-left px-4 py-2.5 text-xs font-medium transition-all flex items-center justify-between cursor-pointer ${
                                 isSelected
@@ -742,7 +714,6 @@ const LaporanTrend = () => {
           </div>
         </div>
 
-        {/* STATISTIK RINGKASAN */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
             <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -787,7 +758,6 @@ const LaporanTrend = () => {
           </div>
         </div>
 
-        {/* SECTION CHART & CARD PRIORITAS */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 text-left">
           {/* Card Chart (2/3 Lebar) */}
           <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col space-y-4">
@@ -803,7 +773,6 @@ const LaporanTrend = () => {
             </div>
 
             <div className="h-64 bg-slate-50 rounded-xl p-5 flex flex-col justify-end border border-slate-100 relative mt-2 overflow-visible">
-              {/* Indikator Y-Axis */}
               <div className="absolute left-0 top-0 bottom-8 w-12 flex flex-col justify-between text-[9px] font-bold text-slate-400 text-right pr-2 py-4">
                 <span>Sangat Padat (1:2500)</span>
                 <span>Padat (1:1500)</span>
@@ -813,7 +782,6 @@ const LaporanTrend = () => {
                 <span>0</span>
               </div>
 
-              {/* Area Grafik Batang */}
               <div className="ml-12 h-full relative flex items-end">
                 <div className="absolute inset-0 flex flex-col justify-between pointer-events-none pb-1">
                   <div className="border-t border-slate-200/70 w-full h-0"></div>
@@ -866,7 +834,6 @@ const LaporanTrend = () => {
                 </div>
               </div>
 
-              {/* Sub-label grid kolom */}
               <div
                 className={`ml-12 grid ${isNasional ? "grid-cols-5" : "grid-cols-3"} justify-items-center text-[10px] text-slate-500 font-bold mt-4 pt-2 border-t border-slate-200`}
               >
@@ -896,7 +863,6 @@ const LaporanTrend = () => {
             </div>
           </div>
 
-          {/* Card Indeks Kerawanan (1/3 Lebar) */}
           <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
             <div className="text-left">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
@@ -962,7 +928,6 @@ const LaporanTrend = () => {
           </div>
         </div>
 
-        {/* TABEL DETAIL LAPORAN EKSEKUSI */}
         <div
           id="tabel-analisis"
           className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col text-left"
@@ -1114,7 +1079,6 @@ const LaporanTrend = () => {
             </table>
           </div>
 
-          {/* PANEL KONTROL PAGINATION */}
           {filteredHistory.length > 0 && (
             <div className="p-4 bg-white border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 w-full">
               <div className="text-xs text-gray-500 text-center sm:text-left w-full sm:w-auto">
@@ -1142,7 +1106,6 @@ const LaporanTrend = () => {
                   <ChevronLeft className="w-4 h-4" />
                 </button>
 
-                {/* Generate Button Nomor Halaman secara Dinamis */}
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(
                   (page) => {
                     if (
@@ -1191,9 +1154,6 @@ const LaporanTrend = () => {
         </div>
       </div>
 
-      {/* =========================================================================================
-          VIEW 2: DEDICATED PRINT TEMPLATE (HANYA MUNCUL DI PREVIEW CETAK / PDF EXPORT)
-          ========================================================================================= */}
       <div className="hidden print:block font-serif text-xs text-[#0f172a] print-container max-w-full leading-normal">
         {/* KOP SURAT FORMAL RESMI */}
         <div className="text-center border-b-4 border-double border-slate-900 pb-2 mb-4 text-left">
@@ -1206,7 +1166,6 @@ const LaporanTrend = () => {
           </p>
         </div>
 
-        {/* JUDUL DOKUMEN RESMI */}
         <div className="text-center mb-5">
           <h3 className="text-sm font-bold uppercase underline tracking-wide">
             LAPORAN EKSEKUTIF PEMETAAN TREN SPPG
@@ -1217,7 +1176,6 @@ const LaporanTrend = () => {
           </p>
         </div>
 
-        {/* METADATA INFORMASI & METRIK (BENTUK TABEL FORMAL) */}
         <div className="mb-5">
           <h4 className="text-[11px] font-bold uppercase mb-1.5 border-b border-slate-900 pb-0.5">
             I. Ringkasan Data Pokok Gizi Spasial
@@ -1272,7 +1230,6 @@ const LaporanTrend = () => {
           </table>
         </div>
 
-        {/* BAGIAN GRAFIK BATANG */}
         <div className="mb-5">
           <h4 className="text-[11px] font-bold uppercase mb-2 border-b border-slate-900 pb-0.5">
             II. Estimasi Beban Proyeksi Rasio SPPG Spasial
@@ -1330,7 +1287,6 @@ const LaporanTrend = () => {
           </div>
         </div>
 
-        {/* BAGIAN INDEKS KERAWANAN */}
         <div className="mb-5">
           <h4 className="text-[11px] font-bold uppercase mb-1.5 border-b border-slate-900 pb-0.5">
             III. Urutan Indeks Kerawanan (Prioritas Alokasi Pangan)
@@ -1380,9 +1336,6 @@ const LaporanTrend = () => {
         </div>
       </div>
 
-      {/* =========================================================================================
-          POPUP MODAL 1: KONFIRMASI CETAK LAPORAN PDF (CUSTOM EKSPOR)
-          ========================================================================================= */}
       {isDownloadModalOpen &&
         createPortal(
           <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/40 backdrop-blur-md px-4 text-left animate-fadeIn print-hide">
@@ -1466,9 +1419,6 @@ const LaporanTrend = () => {
           document.body,
         )}
 
-      {/* =========================================================================================
-          POPUP MODAL 2: RINCIAN ANALISIS AI
-          ========================================================================================= */}
       {selectedAnalisisData &&
         createPortal(
           <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/20 backdrop-blur-md px-4 text-left animate-fadeIn print-hide">
@@ -1558,9 +1508,6 @@ const LaporanTrend = () => {
           document.body,
         )}
 
-      {/* =========================================================================================
-          VIEW 3: FLOATING SCROLL ASSIST PANEL (SINKRONISASI UNTUK HP - SESUAI image_76d02d.png)
-          ========================================================================================= */}
       <div className="fixed bottom-24 right-4 z-[999] md:hidden flex flex-col items-center bg-white/95 backdrop-blur-md border border-slate-200/85 rounded-full shadow-lg px-2.5 py-4 space-y-4 transition-all duration-300 animate-fadeIn print-hide">
         {/* Tombol Panah Atas (Scroll to Top) */}
         <button
@@ -1573,7 +1520,6 @@ const LaporanTrend = () => {
           </svg>
         </button>
 
-        {/* Tombol Kapsul Tengah (Pintasan Cepat Menuju Tabel Analisis) */}
         <button
           onClick={() => {
             document
@@ -1584,7 +1530,6 @@ const LaporanTrend = () => {
           title="Ke Tabel Analisis"
         />
 
-        {/* Tombol Panah Bawah (Scroll to Bottom) */}
         <button
           onClick={() =>
             window.scrollTo({

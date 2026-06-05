@@ -20,29 +20,23 @@ export default function PusatInteligensi({ handleFileUpload }) {
   const [historyResult, setHistoryResult] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // State untuk nilai pencarian (Search)
   const [searchTerm, setSearchTerm] = useState("");
 
-  // State untuk Pagination
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10; // Menampilkan 10 data per halaman
+  const itemsPerPage = 10;
 
-  // Base URL Server Production Vercel
   const BASE_URL = "https://backend-capstone-naufalms29s-projects.vercel.app";
 
-  // Mendapatkan token dengan fallback untuk kompatibilitas
   const getActiveToken = () => {
     return (
       localStorage.getItem("accessToken") || localStorage.getItem("adminToken")
     );
   };
 
-  // 1. Mengambil data riwayat hasil analisis CSV nyata dari database (sppg_analyses)
   const fetchAnalysesHistory = async () => {
     try {
       const token = getActiveToken();
 
-      // 💡 DIUBAH: Mengarah ke Server Production Vercel
       const response = await fetch(`${BASE_URL}/api/sppg-csv/history`, {
         method: "GET",
         headers: {
@@ -55,7 +49,7 @@ export default function PusatInteligensi({ handleFileUpload }) {
         const resData = await response.json();
         if (resData.status === "success") {
           setHistoryResult(resData.data || []);
-          setCurrentPage(1); // Reset kembali ke halaman 1 saat data diperbarui
+          setCurrentPage(1);
         } else {
           console.error("Gagal memuat riwayat:", resData.message);
         }
@@ -76,7 +70,6 @@ export default function PusatInteligensi({ handleFileUpload }) {
     fetchAnalysesHistory();
   }, []);
 
-  // Logika Filter Pencarian Data sebelum Pagination (Mendukung filter di semua field termasuk Interpretasi & Rekomendasi)
   const filteredHistory = historyResult.filter(
     (item) =>
       String(item?.nama_wilayah || "")
@@ -93,7 +86,6 @@ export default function PusatInteligensi({ handleFileUpload }) {
         .includes(searchTerm.toLowerCase()),
   );
 
-  // Logika Perhitungan Data per Halaman (Pagination) menggunakan filteredHistory
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentItems = filteredHistory.slice(indexOfFirstItem, indexOfLastItem);
@@ -108,7 +100,6 @@ export default function PusatInteligensi({ handleFileUpload }) {
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       const selectedFile = e.target.files[0];
-      // Validasi Ekstensi File
       if (!selectedFile.name.endsWith(".csv")) {
         setErrorMessage(
           "Format file tidak didukung. Harap unggah berkas berekstensi .csv saja.",
@@ -141,7 +132,6 @@ export default function PusatInteligensi({ handleFileUpload }) {
     }
   };
 
-  // 2. Mengirim file CSV ke backend langsung ke rute API yang valid
   const jalankanAnalisisDarurat = async () => {
     if (!file) return;
 
@@ -161,7 +151,6 @@ export default function PusatInteligensi({ handleFileUpload }) {
     formData.append("file", file);
 
     try {
-      // 💡 DIUBAH: Mengarah ke Server Production Vercel
       const response = await fetch(`${BASE_URL}/api/sppg-csv/upload`, {
         method: "POST",
         headers: {
@@ -180,7 +169,7 @@ export default function PusatInteligensi({ handleFileUpload }) {
         }
 
         setFile(null);
-        fetchAnalysesHistory(); // Otomatis refresh data dari DB
+        fetchAnalysesHistory();
       } else if (response.status === 500) {
         setErrorMessage(
           "Server mengalami internal error (500). Harap periksa apakah berkas CSV Anda memiliki struktur kolom yang sesuai dengan skema database.",
@@ -201,7 +190,6 @@ export default function PusatInteligensi({ handleFileUpload }) {
     }
   };
 
-  // Helper function untuk memecah kalimat list ("1. ... 2. ...") menjadi baris-baris baru secara rapi
   const formatListText = (text) => {
     if (!text || text === "-") return "-";
 
@@ -237,7 +225,6 @@ export default function PusatInteligensi({ handleFileUpload }) {
         </div>
       </div>
 
-      {/* Box Upload CSV */}
       <div className="grid grid-cols-1 gap-6 w-full max-w-full">
         <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm w-full max-w-full overflow-hidden">
           <div className="flex items-center gap-3 mb-4">
@@ -265,7 +252,6 @@ export default function PusatInteligensi({ handleFileUpload }) {
             </div>
           )}
 
-          {/* Area Drag and Drop */}
           <div
             onDragOver={handleDragOver}
             onDrop={handleDrop}
@@ -300,7 +286,6 @@ export default function PusatInteligensi({ handleFileUpload }) {
             )}
           </div>
 
-          {/* Tombol Pemicu */}
           <div className="mt-5 space-y-3">
             {isAnalyzing && (
               <div className="flex items-center gap-2 text-sm text-blue-600 bg-blue-50/50 p-3 rounded-lg border border-blue-100 justify-center animate-pulse">
@@ -327,7 +312,6 @@ export default function PusatInteligensi({ handleFileUpload }) {
         </div>
       </div>
 
-      {/* Tabel Output Viewer Realtime dengan Pagination */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden w-full max-w-full">
         <div className="p-5 border-b border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center bg-white gap-4">
           <div className="flex items-center gap-2">
@@ -354,7 +338,7 @@ export default function PusatInteligensi({ handleFileUpload }) {
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
-                  setCurrentPage(1); // Reset ke hal 1 saat mencari
+                  setCurrentPage(1);
                 }}
                 className="w-full pl-9 pr-4 py-2 text-xs font-medium rounded-xl border border-gray-200 text-gray-700 focus:outline-none focus:border-blue-500 bg-gray-50"
               />

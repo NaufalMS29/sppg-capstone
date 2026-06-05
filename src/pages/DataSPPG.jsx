@@ -21,16 +21,12 @@ const DataSPPG = ({ setActiveTab }) => {
   const [isUploading, setIsUploading] = useState(false);
   const [isLoadingAll, setIsLoadingAll] = useState(false);
 
-  // State untuk Pagination Server-Side
   const [currentPage, setCurrentPage] = useState(1);
   const [inputPage, setInputPage] = useState("1");
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const itemsPerPage = 100;
 
-  // =========================================================================
-  // 1. FETCH DATA STANDAR (PER HALAMAN)
-  // =========================================================================
   const fetchMasterData = async (page = 1) => {
     try {
       console.log(`📡 Menembak API Master Halaman: ${page}`);
@@ -60,9 +56,6 @@ const DataSPPG = ({ setActiveTab }) => {
     setInputPage(String(currentPage));
   }, [currentPage]);
 
-  // =========================================================================
-  // 2. TRICK: TARIK SEMUA DATA KETIKA USER MULAI MENGETIK
-  // =========================================================================
   useEffect(() => {
     const fetchAllDataOnce = async () => {
       if (
@@ -94,9 +87,6 @@ const DataSPPG = ({ setActiveTab }) => {
     fetchAllDataOnce();
   }, [searchTerm, allDataForSearch, isLoadingAll]);
 
-  // =========================================================================
-  // 3. LOGIKA FILTER PENYARINGAN TABEL
-  // =========================================================================
   const getFilteredRows = () => {
     if (!searchTerm.trim()) {
       return masterData || [];
@@ -135,9 +125,6 @@ const DataSPPG = ({ setActiveTab }) => {
   const currentTableRows = getFilteredRows();
   const indexOfFirstItem = (currentPage - 1) * itemsPerPage;
 
-  // =========================================================================
-  // 4. UPLOAD DATA CSV MASTER
-  // =========================================================================
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -283,7 +270,6 @@ const DataSPPG = ({ setActiveTab }) => {
         </div>
       </div>
 
-      {/* TABEL OUTPUT HASIL */}
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
         <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
           <h3 className="font-semibold text-slate-800 text-sm flex items-center gap-2">
