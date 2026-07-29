@@ -127,14 +127,117 @@ const DataSPPG = ({ setActiveTab }) => {
 
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
+
     if (!file) return;
 
+    //----------------------------------------------------------
+    // VALIDASI EKSTENSI
+    //----------------------------------------------------------
+
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+      alert("❌ File harus berformat CSV.");
+      e.target.value = "";
+      return;
+    }
+
+    //----------------------------------------------------------
+    // VALIDASI MIME TYPE
+    //----------------------------------------------------------
+
+    const allowedTypes = [
+      "text/csv",
+      "application/vnd.ms-excel",
+      "application/csv",
+      "text/plain",
+    ];
+
+    if (file.type && !allowedTypes.includes(file.type)) {
+      alert("❌ File yang dipilih bukan CSV yang valid.");
+      e.target.value = "";
+      return;
+    }
+
+    //----------------------------------------------------------
+    // VALIDASI UKURAN
+    //----------------------------------------------------------
+
+    const maxSize = 10 * 1024 * 1024; //10MB
+
+    if (file.size === 0) {
+      alert("❌ File kosong.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > maxSize) {
+      alert("❌ Ukuran file maksimal 10 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    //----------------------------------------------------------
+    // VALIDASI HEADER CSV
+    //----------------------------------------------------------
+
+    try {
+      const text = await file.text();
+
+      const firstLine = text.split(/\r?\n/).find((line) => line.trim() !== "");
+
+      if (!firstLine) {
+        alert("❌ File CSV kosong.");
+        e.target.value = "";
+        return;
+      }
+
+      const headers = firstLine.split(",").map((h) =>
+        h
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, ""),
+      );
+
+      const requiredHeaders = [
+        "no",
+        "provinsisppg",
+        "kabkotasppg",
+        "kecamatansppg",
+        "kelurahandesasppg",
+        "alamatsppg",
+        "namasppg",
+      ];
+
+      const missingHeaders = requiredHeaders.filter(
+        (header) => !headers.includes(header),
+      );
+
+      if (missingHeaders.length > 0) {
+        alert(
+          `❌ Header CSV tidak sesuai.\n\nKolom yang hilang:\n${missingHeaders.join(", ")}`,
+        );
+        e.target.value = "";
+        return;
+      }
+    } catch (err) {
+      alert("❌ Gagal membaca file CSV.");
+      e.target.value = "";
+      return;
+    }
+
+    //----------------------------------------------------------
+    // UPLOAD
+    //----------------------------------------------------------
+
     setIsUploading(true);
+
     try {
       const fileName = `master-${Date.now()}.csv`;
+
       const { error: uploadError } = await supabase.storage
         .from("csv-uploads")
-        .upload(fileName, file, { upsert: true });
+        .upload(fileName, file, {
+          upsert: true,
+        });
 
       if (uploadError) {
         throw new Error(uploadError.message);
@@ -144,14 +247,18 @@ const DataSPPG = ({ setActiveTab }) => {
         .from("csv-uploads")
         .getPublicUrl(fileName);
 
-      await uploadMasterSppgCsv({ fileUrl: urlData.publicUrl });
+      await uploadMasterSppgCsv({
+        fileUrl: urlData.publicUrl,
+      });
 
-      alert("Berhasil mengimpor berkas Master SPPG!");
+      alert("✅ Berhasil mengimpor Master SPPG.");
+
       setAllDataForSearch([]);
+
       setCurrentPage(1);
+
       fetchMasterData(1);
     } catch (error) {
-      console.log("Backend error detail:", error.response?.data);
       alert(
         error.response?.data?.message ||
           error.message ||
@@ -159,6 +266,7 @@ const DataSPPG = ({ setActiveTab }) => {
       );
     } finally {
       setIsUploading(false);
+
       e.target.value = "";
     }
   };
@@ -205,8 +313,8 @@ const DataSPPG = ({ setActiveTab }) => {
           <div className="flex-1 border-2 border-dashed rounded-xl p-10 flex flex-col items-center justify-center text-center hover:bg-blue-50/40 border-slate-300 hover:border-blue-400 transition-all bg-slate-50/30 relative">
             <input
               type="file"
+              accept=".csv,text/csv"
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              accept=".csv"
               onChange={handleFileUpload}
               disabled={isUploading}
             />
