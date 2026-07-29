@@ -97,39 +97,123 @@ export default function PusatInteligensi({ handleFileUpload }) {
     }
   };
 
-  const handleFileChange = (e) => {
-    if (e.target.files && e.target.files[0]) {
-      const selectedFile = e.target.files[0];
-      if (!selectedFile.name.endsWith(".csv")) {
-        setErrorMessage(
-          "Format file tidak didukung. Harap unggah berkas berekstensi .csv saja.",
-        );
-        setFile(null);
-        return;
-      }
-      setFile(selectedFile);
-      setErrorMessage("");
+  const validateCsvFile = async (selectedFile) => {
+    if (!selectedFile.name.toLowerCase().endsWith(".csv")) {
+      setErrorMessage("❌ File harus berformat CSV.");
+      return false;
     }
+
+    const allowedTypes = [
+      "text/csv",
+      "application/vnd.ms-excel",
+      "application/csv",
+      "text/plain",
+    ];
+
+    if (selectedFile.type && !allowedTypes.includes(selectedFile.type)) {
+      setErrorMessage("❌ File yang dipilih bukan CSV yang valid.");
+      return false;
+    }
+
+    const maxSize = 10 * 1024 * 1024;
+
+    if (selectedFile.size === 0) {
+      setErrorMessage("❌ File CSV kosong.");
+      return false;
+    }
+
+    if (selectedFile.size > maxSize) {
+      setErrorMessage("❌ Ukuran file maksimal 10 MB.");
+      return false;
+    }
+
+    try {
+      const text = await selectedFile.text();
+
+      const firstLine = text.split(/\r?\n/).find((line) => line.trim() !== "");
+
+      if (!firstLine) {
+        setErrorMessage("❌ File CSV kosong.");
+        return false;
+      }
+
+      const headers = firstLine.split(",").map((h) =>
+        h
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, ""),
+      );
+
+      const requiredHeaders = [
+        "kode_wilayah",
+        "nama_wilayah",
+        "kb_sederajat",
+        "tk_sederajat",
+        "sps",
+        "sd_sederajat",
+        "smp_sederajat",
+        "sma_sederajat",
+        "smk_sederajat",
+        "slb",
+        "tpa",
+        "total",
+      ];
+
+      const missingHeaders = requiredHeaders.filter(
+        (header) => !headers.includes(header),
+      );
+
+      if (missingHeaders.length > 0) {
+        setErrorMessage(
+          `❌ Header CSV tidak sesuai.\n\nKolom yang hilang:\n${missingHeaders.join(", ")}`,
+        );
+        return false;
+      }
+    } catch {
+      setErrorMessage("❌ Gagal membaca file CSV.");
+      return false;
+    }
+
+    setErrorMessage("");
+
+    return true;
+  };
+
+  const handleFileChange = async (e) => {
+    const selectedFile = e.target.files?.[0];
+
+    if (!selectedFile) return;
+
+    const valid = await validateCsvFile(selectedFile);
+
+    if (!valid) {
+      setFile(null);
+      e.target.value = "";
+      return;
+    }
+
+    setFile(selectedFile);
   };
 
   const handleDragOver = (e) => {
     e.preventDefault();
   };
 
-  const handleDrop = (e) => {
+  const handleDrop = async (e) => {
     e.preventDefault();
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      const droppedFile = e.dataTransfer.files[0];
-      if (!droppedFile.name.endsWith(".csv")) {
-        setErrorMessage(
-          "Format file tidak didukung. Harap unggah berkas berekstensi .csv saja.",
-        );
-        setFile(null);
-        return;
-      }
-      setFile(droppedFile);
-      setErrorMessage("");
+
+    const droppedFile = e.dataTransfer.files?.[0];
+
+    if (!droppedFile) return;
+
+    const valid = await validateCsvFile(droppedFile);
+
+    if (!valid) {
+      setFile(null);
+      return;
     }
+
+    setFile(droppedFile);
   };
 
   const jalankanAnalisisDarurat = async () => {
@@ -259,7 +343,7 @@ export default function PusatInteligensi({ handleFileUpload }) {
           >
             <input
               type="file"
-              accept=".csv"
+              accept=".csv,text/csv"
               onChange={handleFileChange}
               disabled={isAnalyzing}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"

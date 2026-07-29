@@ -218,7 +218,7 @@ const DataSPPG = ({ setActiveTab }) => {
         e.target.value = "";
         return;
       }
-    } catch (err) {
+    } catch (e) {
       alert("❌ Gagal membaca file CSV.");
       e.target.value = "";
       return;
